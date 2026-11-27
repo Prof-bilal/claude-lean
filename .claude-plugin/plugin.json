@@ -1,5 +1,9 @@
 {
   "name": "lean",
   "version": "0.1.0",
-  "description": "Saves memory and keeps your machine usable: stops idle chats, starts MCP servers only when called, and tames heavy commands."
+  "description": "Saves memory and keeps your machine usable: stops idle chats, starts MCP servers only when called, and tames heavy commands.",
+  "author": {
+    "name": "Prof-bilal"
+  },
+  "icon": ".claude-plugin/icon.png"
 }
