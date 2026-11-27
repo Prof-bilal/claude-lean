@@ -1,0 +1,9 @@
+[Unit]
+Description=lean: lower busy Claude chats' CPU priority while the machine is busy
+
+[Service]
+ExecStart=/usr/bin/env python3 -B %h/Documents/omarchy/lean/auto_low.py
+Restart=on-failure
+
+[Install]
+WantedBy=default.target

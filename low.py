@@ -94,16 +94,15 @@ def main():
     argument = sys.argv[1:]
     if argument == ["--selftest"]:
         return selftest()
-    if argument not in ([], ["off"]):
-        sys.exit("usage: low.py [off]")
+    turn_off = bool(argument) and argument[0] == "off"  # extra words typed after /lean:low are ignored
     root = session_pid()
     if root is None:
         sys.exit("run this inside a Claude Code chat")
     try:
-        set_weight(root, NORMAL if argument else LOW)
+        set_weight(root, NORMAL if turn_off else LOW)
     except (OSError, subprocess.SubprocessError) as error:
         sys.exit(f"could not change priority (needs systemd with a user session): {error}")
-    print("this chat is back to normal priority" if argument else "this chat now runs at low CPU priority")
+    print("this chat is back to normal priority" if turn_off else "this chat now runs at low CPU priority")
 
 
 if __name__ == "__main__":
