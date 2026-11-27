@@ -1,0 +1,4 @@
+__pycache__/
+servers.json
+tools-cache.json
+.claude.json*
