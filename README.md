@@ -4,8 +4,8 @@ A Claude Code plugin that saves memory and keeps your machine usable. Early vers
 
 ![Benchmarks](bench/benchmarks.png)
 
-- **Idle chats:** stops Claude desktop Code sessions that have been idle for 15 minutes. The chat history stays on disk.
-- **MCP servers:** starts a local (stdio) server only when one of its tools is called, and stops it after 10 idle minutes.
+- **Idle chats (Claude desktop only):** stops Claude desktop Code sessions that have been idle for 15 minutes. The chat history stays on disk. Terminal (CLI) sessions are not stopped.
+- **MCP servers (terminal and desktop):** starts a local (stdio) server only when one of its tools is called, and stops it after 10 idle minutes.
 - **Busy chats:** `/lean:low` lowers a chat's CPU priority.
 - **Heavy commands:** `lean-safe` keeps a build from taking over the machine.
 
@@ -23,7 +23,7 @@ claude plugin marketplace add Prof-bilal/claude-lean
 claude plugin install lean@claude-lean
 ```
 
-Open a new chat. Idle-chat stopping works from this point.
+Open a new chat. The MCP server part works from this point in terminal and desktop. Idle-chat stopping works only in the Claude desktop Code tab.
 
 ## Move your MCP servers behind lean
 
