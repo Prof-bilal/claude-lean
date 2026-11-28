@@ -7,7 +7,9 @@ import sys
 import time
 from pathlib import Path
 
-IDLE_MINUTES = 15
+IDLE_MINUTES = 15  # Claude desktop chats
+CLI_IDLE_MINUTES = 60  # terminal sessions: the user may be reading, so wait longer
+STOPPABLE = {"claude-desktop": IDLE_MINUTES, "cli": CLI_IDLE_MINUTES}
 
 
 def proc_stat(pid):
@@ -36,7 +38,7 @@ def should_sleep(session, children, now_ms):
     # shortcut: only shell commands count as running work; add other markers if another kind gets killed.
     return (
         session.get("status") == "idle"
-        and now_ms - session.get("statusUpdatedAt", now_ms) >= IDLE_MINUTES * 60_000
+        and now_ms - session.get("statusUpdatedAt", now_ms) >= STOPPABLE.get(session.get("entrypoint"), 10**9) * 60_000
         and not any("shell-snapshots" in c for c in children)
     )
 
@@ -60,7 +62,7 @@ def main():
             session = json.loads(path.read_text())
             pid = int(session["pid"])
             stat = proc_stat(pid)
-            if session["entrypoint"] != "claude-desktop" or session["sessionId"] == own:
+            if session["entrypoint"] not in STOPPABLE or session["sessionId"] == own:
                 continue
             if not stat or stat[1] != session["procStart"]:
                 continue
@@ -78,10 +80,15 @@ def selftest():
     old = now - (IDLE_MINUTES + 1) * 60_000
     mcp = ["node /usr/bin/rea mcp"]
     shell = mcp + ["/usr/bin/bash -c source /home/u/.claude/shell-snapshots/snapshot-bash-1.sh && npm run dev"]
-    assert should_sleep({"status": "idle", "statusUpdatedAt": old}, mcp, now)
-    assert not should_sleep({"status": "busy", "statusUpdatedAt": old}, mcp, now)
-    assert not should_sleep({"status": "idle", "statusUpdatedAt": now - 60_000}, mcp, now)
-    assert not should_sleep({"status": "idle", "statusUpdatedAt": old}, shell, now)
+    desktop = {"entrypoint": "claude-desktop"}
+    assert should_sleep({**desktop, "status": "idle", "statusUpdatedAt": old}, mcp, now)
+    assert not should_sleep({**desktop, "status": "busy", "statusUpdatedAt": old}, mcp, now)
+    assert not should_sleep({**desktop, "status": "idle", "statusUpdatedAt": now - 60_000}, mcp, now)
+    assert not should_sleep({**desktop, "status": "idle", "statusUpdatedAt": old}, shell, now)
+    cli_old = now - (CLI_IDLE_MINUTES + 1) * 60_000
+    assert should_sleep({"entrypoint": "cli", "status": "idle", "statusUpdatedAt": cli_old}, mcp, now)
+    assert not should_sleep({"entrypoint": "cli", "status": "idle", "statusUpdatedAt": old}, mcp, now), "terminal waits longer"
+    assert not should_sleep({"entrypoint": "sdk", "status": "idle", "statusUpdatedAt": cli_old}, mcp, now), "only known entrypoints"
     print("ok")
 
 
