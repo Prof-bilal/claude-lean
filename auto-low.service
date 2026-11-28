@@ -2,7 +2,7 @@
 Description=lean: lower busy Claude chats' CPU priority while the machine is busy
 
 [Service]
-ExecStart=/usr/bin/env python3 -B %h/Documents/omarchy/lean/auto_low.py
+ExecStart=/usr/bin/env python3 -B %h/Documents/claude-lean/plugin/auto_low.py
 Restart=on-failure
 
 [Install]
