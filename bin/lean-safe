@@ -6,7 +6,10 @@ set -eu
 [ $# -gt 0 ] || { echo "usage: lean-safe <command> [args...]" >&2; exit 2; }
 total=$(nproc)
 cpus=${LEAN_CPUS:-$(( total > 3 ? total / 2 : total ))}
+# Newer systemd-run rewrites $VAR and $$ in the command unless told not to.
+expand=
+systemd-run --help | grep -q -- --expand-environment && expand=--expand-environment=no
 # MemoryHigh only: going over slows the command, it never kills it.
-exec systemd-run --user --scope --quiet --collect \
+exec systemd-run --user --scope --quiet --collect $expand \
     -p CPUWeight=20 -p MemoryHigh="${LEAN_MEM:-45%}" -- \
     taskset -c "0-$(( cpus - 1 ))" nice -n 19 ionice -c 3 "$@"

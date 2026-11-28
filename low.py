@@ -55,6 +55,12 @@ def set_weight(root, weight):
                    "CPUWeight", "t", str(weight),
                    "CollectMode", "s", "inactive-or-failed", "0"]
     subprocess.run(command, check=True, stdout=subprocess.DEVNULL, timeout=10)
+    # systemd moves the processes after replying; the memory cap that follows needs them there.
+    for _ in range(50):
+        if Path(f"/proc/{root}/cgroup").read_text().strip().endswith("/" + unit):
+            return
+        time.sleep(0.1)
+    raise OSError(f"process did not move to {unit}")
 
 
 def selftest():
@@ -79,6 +85,7 @@ def selftest():
         pids = tree(process.pid)
         assert len(pids) == 2
         set_weight(process.pid, LOW)
+        assert weight()[0].endswith(f"lean-low-{process.pid}.scope"), "callers need the move done on return"
         wait_for(str(LOW))
         assert len({Path(f"/proc/{p}/cgroup").read_text() for p in pids}) == 1, "children must move too"
         set_weight(process.pid, NORMAL)
